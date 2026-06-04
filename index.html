@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructor de Mapas Conceptuales · Geografía Urbana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1c2e;--cyan:#3fd0d4;--cyan-d:#1f9ea2;--gold:#f0b429;--gold-d:#b9851a;
+  --violet:#c07bde;--magenta:#e36fae;--muted:#9db3c8;--line:rgba(159,196,224,.25);
+  --u-cap:#c79a4b;--u-cap-f:#e8d5a8;--u-neo:#6f93b3;--u-neo-f:#c6d8e6;
+  --u-com:#7fb0b5;--u-com-f:#d2e7e9;--u-der:#bd5d44;--u-der-f:#ecc4b6;--u-x:#9a7bb5;--u-x-f:#dcc9ec;
+  --red:#cf4a3a;--amber:#e0a008;--green:#2fa564;
+  --serif:'Fraunces',Georgia,serif;--mono:'JetBrains Mono',monospace;--sans:'Archivo',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:#e8f0f8;background:var(--bg);
+  background-image:linear-gradient(rgba(120,170,210,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,210,.10) 1px,transparent 1px),linear-gradient(rgba(120,170,210,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,210,.20) 1px,transparent 1px),radial-gradient(ellipse at 70% 0%,#16304c 0%,var(--bg) 60%);
+  background-size:28px 28px,28px 28px,140px 140px,140px 140px,100% 100%;min-height:100%;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px;min-height:100vh;display:flex;flex-direction:column}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan)}
+.hidden{display:none!important}
+button{font-family:inherit}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:34px;height:34px;border:1.5px solid var(--cyan);border-radius:50%;position:relative;flex:none}
+.brand .mark::before,.brand .mark::after{content:"";position:absolute;background:var(--cyan)}
+.brand .mark::before{left:50%;top:3px;bottom:3px;width:1.5px;transform:translateX(-50%)}
+.brand .mark::after{top:50%;left:3px;right:3px;height:1.5px;transform:translateY(-50%)}
+.brand b{font-family:var(--serif);font-weight:600;font-size:15px}
+.brand span{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px}
+.progress{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+.progress b{color:var(--gold)}
+.screen{flex:1;display:flex;flex-direction:column;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{font-weight:600;font-size:15px;cursor:pointer;border:none;border-radius:8px;padding:13px 26px;transition:.18s;display:inline-flex;align-items:center;gap:9px}
+.btn.primary{background:var(--gold);color:#1a1206}
+.btn.primary:hover{background:#ffc63a;transform:translateY(-2px);box-shadow:0 8px 22px rgba(240,180,41,.28)}
+.btn.ghost{background:transparent;color:#dceaf6;border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:#fff}
+.btn.sm{padding:9px 15px;font-size:13px}
+.btn.danger{border:1.5px solid rgba(207,74,58,.5);color:#e89283;background:transparent}
+.btn.danger:hover{background:rgba(207,74,58,.12)}
+.btn-row{display:flex;gap:11px;flex-wrap:wrap;margin-top:8px}
+
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:790px}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(30px,5vw,50px);line-height:1.06;letter-spacing:-.5px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p.lead{font-size:17px;color:#cdddee;max-width:640px;line-height:1.6}
+.hero .quote{border-left:3px solid var(--gold);padding:10px 0 10px 18px;font-family:var(--serif);font-style:italic;font-size:18px;color:#e9d9b8;max-width:580px}
+.hero .quote span{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+
+.section-head{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3.4vw,32px);margin-bottom:6px}
+.section-sub{color:var(--muted);font-size:14px;margin-bottom:22px;max-width:720px;line-height:1.55}
+.anat{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:26px}
+.anat .card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:15px}
+.anat .card .tag{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:7px;display:inline-block;padding:2px 7px;border-radius:4px}
+.anat .card h4{font-family:var(--serif);font-size:15px;font-weight:600;margin-bottom:4px}
+.anat .card p{font-size:12px;color:#bccbd9;line-height:1.45}
+.anat .card .warn{display:block;margin-top:6px;font-size:11px;color:#e9c98e;font-weight:600}
+.t-con{background:rgba(63,208,212,.16);color:var(--cyan)}.t-aut{background:rgba(111,147,179,.22);color:#bcd6ef}
+.t-cas{background:rgba(189,93,68,.2);color:#e0a48d}.t-vec{background:rgba(240,180,41,.18);color:var(--gold)}
+.links-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:24px}
+.ll{border:1px solid var(--line);border-radius:10px;padding:15px;background:rgba(255,255,255,.03)}
+.ll .line{height:3px;border-radius:2px;margin-bottom:10px;position:relative}
+.ll .line::after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border-left:9px solid;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ll.prog .line{background:var(--gold)}.ll.prog .line::after{border-left-color:var(--gold)}
+.ll.trans .line{background:var(--magenta)}.ll.trans .line::after{border-left-color:var(--magenta)}
+.ll.retro .line{background:var(--cyan)}.ll.retro .line::after{border-left-color:var(--cyan)}
+.ll h4{font-family:var(--serif);font-size:15px;margin-bottom:4px}
+.ll p{font-size:12.5px;color:#c3d1df;line-height:1.45}
+.semaforo{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:28px}
+.sem{border-radius:10px;padding:15px;border:1px solid}
+.sem.red{background:rgba(207,74,58,.12);border-color:rgba(207,74,58,.4)}
+.sem.amber{background:rgba(224,160,8,.1);border-color:rgba(224,160,8,.4)}
+.sem.green{background:rgba(47,165,100,.1);border-color:rgba(47,165,100,.4)}
+.sem h4{font-family:var(--serif);font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sem .dot{width:12px;height:12px;border-radius:50%}
+.sem.red .dot{background:var(--red)}.sem.amber .dot{background:var(--amber)}.sem.green .dot{background:var(--green)}
+.sem ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.sem li{font-size:12px;color:#cbd8e5;line-height:1.4;padding-left:13px;position:relative}
+.sem li::before{content:"·";position:absolute;left:3px;color:var(--muted);font-weight:700}
+
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:6px}
+.gcard{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:.2s;cursor:pointer}
+.gcard:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.gcard .badge{position:absolute;top:16px;right:18px;width:46px;height:46px;border-radius:10px;opacity:.85;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;font-size:20px;color:#0e1c2e}
+.gcard .num{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:2px}
+.gcard .unit{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.gcard h3{font-family:var(--serif);font-size:20px;font-weight:600;margin:7px 0 2px;max-width:80%}
+.gcard .q{font-style:italic;font-family:var(--serif);font-size:14px;color:#e6d9bd;line-height:1.4;margin:9px 0 10px;border-left:2px solid var(--gold);padding-left:11px}
+.gcard .meta{font-size:12px;color:#b6c5d4;line-height:1.5;margin-bottom:12px}
+.gcard .go{font-weight:600;font-size:13px;color:var(--cyan);display:flex;align-items:center;gap:7px}
+
+.maptop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.pregunta-bar{flex:1;min-width:280px;background:linear-gradient(100deg,rgba(240,180,41,.14),rgba(240,180,41,.03));border:1px solid rgba(240,180,41,.35);border-radius:12px;padding:12px 16px;display:flex;gap:13px;align-items:center}
+.pregunta-bar .compass{width:36px;height:36px;flex:none;border:1.5px solid var(--gold);border-radius:50%;position:relative}
+.pregunta-bar .compass::before{content:"N";position:absolute;top:2px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:8px;color:var(--gold)}
+.pregunta-bar .compass::after{content:"";position:absolute;top:50%;left:50%;width:2px;height:12px;background:var(--gold);transform:translate(-50%,-88%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pregunta-bar .lbl{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--gold-d);text-transform:uppercase}
+.pregunta-bar .q{font-family:var(--serif);font-size:clamp(14px,1.9vw,17px);font-style:italic;color:#fbeccb;line-height:1.3}
+.maptop .controls{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.statline{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.5}
+.statline b{color:var(--gold)}
+
+.canvas-fit{width:100%;overflow:hidden}
+.canvas{position:relative;width:980px;height:560px;transform-origin:top left;background:rgba(8,16,28,.45);border:1px dashed var(--line);border-radius:12px;touch-action:none}
+#svglayer{position:absolute;inset:0;width:980px;height:560px;overflow:visible;pointer-events:none}
+#svglayer .epath{pointer-events:stroke;cursor:pointer}
+#svglayer .ehit{pointer-events:stroke;cursor:pointer;stroke:transparent;stroke-width:20;fill:none}
+.gnode{position:absolute;width:170px;transform:translate(-50%,-50%);border-radius:8px;border:1.5px solid;background:#0e1d2f;padding:8px 10px 9px;cursor:grab;user-select:none;z-index:2}
+.gnode:active{cursor:grabbing}
+.gnode .ped{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:34px;height:9px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.gnode .concept{font-family:var(--serif);font-weight:600;font-size:13px;line-height:1.14;color:#fff}
+.gnode .autor{font-family:var(--mono);font-size:9.5px;margin-top:2px;opacity:.92}
+.gnode .amm{margin-top:5px;font-size:9.5px;line-height:1.32;color:#cfdcea;background:rgba(255,255,255,.05);border-radius:5px;padding:4px 6px}
+.gnode .amm b{font-family:var(--mono);font-size:7.5px;letter-spacing:.4px;display:block;color:var(--muted);text-transform:uppercase;margin-bottom:1px}
+.gnode.cap{border-color:var(--u-cap)}.gnode.cap .ped{background:var(--u-cap)}.gnode.cap .autor{color:var(--u-cap-f)}
+.gnode.neo{border-color:var(--u-neo)}.gnode.neo .ped{background:var(--u-neo)}.gnode.neo .autor{color:var(--u-neo-f)}
+.gnode.com{border-color:var(--u-com)}.gnode.com .ped{background:var(--u-com)}.gnode.com .autor{color:var(--u-com-f)}
+.gnode.der{border-color:var(--u-der)}.gnode.der .ped{background:var(--u-der)}.gnode.der .autor{color:var(--u-der-f)}
+.gnode.x{border-color:var(--u-x)}.gnode.x .ped{background:var(--u-x)}.gnode.x .autor{color:var(--u-x-f)}
+.gnode.origin{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(240,180,41,.4);border-color:var(--gold)!important}
+.gnode:hover{box-shadow:0 0 0 2px rgba(63,208,212,.3)}
+
+.elabel{font-family:var(--serif);font-style:italic;font-size:11.5px;dominant-baseline:middle;text-anchor:middle}
+
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;font-family:var(--mono);font-size:11px;color:#c3d1df;align-items:center}
+.legend-row .li{display:flex;align-items:center;gap:7px}
+.legend-row .sw{width:22px;height:3px;border-radius:2px}
+.sw.prog{background:var(--gold)}.sw.trans{background:var(--magenta)}.sw.retro{background:var(--cyan)}
+.sw.ref{background:repeating-linear-gradient(90deg,#cdb682 0 5px,transparent 5px 9px);height:2px}
+
+.bpanel{margin-top:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-height:90px}
+.bpanel .hint{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.2px;line-height:1.6}
+.bpanel .hint b{color:var(--cyan)}
+.editor .etitle{font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:12px;line-height:1.3}
+.editor .etitle .nA{color:var(--gold)}.editor .etitle .nB{color:var(--cyan)}
+.editor label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.vinput{width:100%;background:rgba(8,16,28,.6);border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;color:#fff;font-family:var(--serif);font-style:italic;font-size:15px}
+.vinput:focus{outline:none;border-color:var(--cyan)}
+.tipos{display:flex;gap:9px;margin:13px 0 4px;flex-wrap:wrap}
+.tchip{flex:1;min-width:150px;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:.15s;background:rgba(255,255,255,.03)}
+.tchip:hover{border-color:rgba(159,196,224,.5)}
+.tchip.on{border-color:var(--cyan);background:rgba(63,208,212,.08)}
+.tchip .d{width:20px;height:3px;border-radius:2px;flex:none}
+.tchip.prog .d{background:var(--gold)}.tchip.trans .d{background:var(--magenta)}.tchip.retro .d{background:var(--cyan)}
+.tchip .tt{font-size:12.5px}.tchip .tt small{display:block;color:var(--muted);font-size:10.5px;font-family:var(--mono)}
+.erow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.tip{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+.tip.warn{color:#e9c562}
+
+.exnote{margin-top:14px;background:rgba(63,208,212,.06);border:1px solid rgba(63,208,212,.3);border-radius:10px;padding:13px 16px;font-size:13.5px;line-height:1.55;color:#dde7f0}
+.exnote .et{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--cyan);text-transform:uppercase;margin-bottom:5px}
+
+.foot{margin-top:auto;padding-top:22px;font-family:var(--mono);font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.linklike{background:none;border:none;color:var(--cyan);font-family:var(--mono);font-size:10.5px;cursor:pointer;text-decoration:underline}
+@media(max-width:820px){.anat,.semaforo,.links-legend{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><div class="mark"></div><div><b>Constructor de Mapas Conceptuales</b><span>GEOGRAFÍA URBANA · UNCUYO · CLASE DE CIERRE</span></div></div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="screen" id="s-intro">
+    <div class="hero">
+      <span class="kicker">Taller de cartografía conceptual</span>
+      <h1>No hay un mapa correcto.<br>Hay un mapa que sabés <em>defender</em>.</h1>
+      <p class="lead">Cada problema urbano se sostiene en una pregunta. Acá tenés los nodos —concepto, autor y caso del AMM, tomados de la bibliografía de la cátedra— y vos <b>proponés las conexiones</b>: elegís qué une con qué, en qué dirección, con qué verbo y de qué tipo. Movés los nodos, trazás las flechas, las editás. El mapa es tuyo; lo que se evalúa es que puedas argumentar cada vínculo.</p>
+      <div class="quote">«El final oral exige demostrar cómo un problema urbano local conecta procesos, escalas y actores simultáneamente.»<span>— Cátedra de Geografía Urbana</span></div>
+      <div class="btn-row"><button class="btn primary" onclick="go('rules')">Empezar →</button></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="screen hidden" id="s-rules">
+    <h2 class="section-head">Cómo se teje un mapa</h2>
+    <p class="section-sub">Cada <b>nodo</b> tiene cuatro partes. Cada <b>vínculo</b> que vos proponés debe llevar un verbo y un tipo. No se trata de adivinar la respuesta de la cátedra, sino de construir relaciones que puedas justificar.</p>
+    <div class="anat">
+      <div class="card"><span class="tag t-con">[ CONCEPTO ]</span><h4>El ancla teórica</h4><p>El problema geográfico (ej.: <i>fragmentación urbana</i>), no el dato suelto.</p></div>
+      <div class="card"><span class="tag t-aut">+ [ AUTOR ]</span><h4>El respaldo</h4><p>La bibliografía que lo sostiene.<span class="warn">Sin esto, es opinión.</span></p></div>
+      <div class="card"><span class="tag t-cas">× [ CASO AMM ]</span><h4>La evidencia</h4><p>El anclaje en Mendoza.<span class="warn">Sin esto, es abstracción.</span></p></div>
+      <div class="card"><span class="tag t-vec">↔ [ VÍNCULO ]</span><h4>Tu propuesta</h4><p>La relación que vos trazás, con su verbo.<span class="warn">Sin verbo, es línea muerta.</span></p></div>
+    </div>
+    <h3 class="section-head" style="font-size:19px">Tres tipos de vínculo para elegir</h3>
+    <div class="links-legend">
+      <div class="ll prog"><div class="line"></div><h4>Progresión</h4><p>Un proceso que deriva en el siguiente: el hilo principal del argumento.</p></div>
+      <div class="ll trans"><div class="line"></div><h4>Transversal</h4><p>Un cruce entre nodos lejanos, a veces de otra unidad. Demuestra interrelación.</p></div>
+      <div class="ll retro"><div class="line"></div><h4>Retroalimentación</h4><p>Un bucle que vuelve sobre un nodo anterior. La ciudad se produce en ciclos.</p></div>
+    </div>
+    <h3 class="section-head" style="font-size:19px">El semáforo de evaluación</h3>
+    <div class="semaforo">
+      <div class="sem red"><h4><span class="dot"></span>Errores fatales</h4><ul><li>Mapa como índice lineal.</li><li>Autores decorativos sin conflicto.</li><li>Casos como anécdota, sin marco.</li></ul></div>
+      <div class="sem amber"><h4><span class="dot"></span>Advertencias</h4><ul><li>Flechas sin verbos (líneas muertas).</li><li>Vínculos que no podés justificar.</li><li>Demasiados temas: se pierde el foco.</li></ul></div>
+      <div class="sem green"><h4><span class="dot"></span>Éxito asegurado</h4><ul><li>Pregunta geográfica clara.</li><li>Transferencia teórica al caso local.</li><li>Interrelación visible y argumentada.</li></ul></div>
+    </div>
+    <div class="btn-row"><button class="btn ghost" onclick="go('intro')">← Volver</button><button class="btn primary" onclick="go('gallery')">Elegir un mapa →</button></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="screen hidden" id="s-gallery">
+    <h2 class="section-head">Cuatro preguntas para tejer</h2>
+    <p class="section-sub">Cada mapa trae sus nodos listos. Vos proponés las conexiones. Elegí por dónde empezar.</p>
+    <div class="gallery" id="gallery"></div>
+    <div class="btn-row" style="margin-top:20px"><button class="btn ghost" onclick="go('rules')">← Repasar reglas</button></div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen hidden" id="s-map">
+    <div class="maptop">
+      <div class="pregunta-bar"><div class="compass"></div><div><div class="lbl">Pregunta geográfica raíz</div><div class="q" id="m-pregunta"></div></div></div>
+      <div class="controls">
+        <div class="statline" id="m-stat"></div>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn ghost sm" id="m-ref" onclick="toggleRef()"></button>
+          <button class="btn ghost sm" onclick="clearLinks()">Limpiar</button>
+          <button class="btn ghost sm" onclick="go('gallery')">← Galería</button>
+        </div>
+      </div>
+    </div>
+    <div class="canvas-fit"><div class="canvas" id="canvas"><svg id="svglayer" viewBox="0 0 980 560"></svg></div></div>
+    <div class="legend-row" id="legend">
+      <div class="li"><span class="sw prog"></span>Progresión</div>
+      <div class="li"><span class="sw trans"></span>Transversal</div>
+      <div class="li"><span class="sw retro"></span>Retroalimentación</div>
+    </div>
+    <div class="bpanel" id="bpanel"></div>
+  </section>
+
+  <div class="foot">
+    <span>GEOGRAFÍA URBANA · HERRAMIENTA DE MG. LIC. RODOLFO MORGANI · CICLO 2026</span>
+    <span><button class="linklike" onclick="go('rules')">reglas</button> · <button class="linklike" onclick="go('intro')">inicio</button></span>
+  </div>
+</div>
+
+<script>
+/* ===== DATA: nodos redactados sobre la bibliografía del programa ===== */
+const MAPS={
+ escalas:{badge:"1",unit:"Unidades 1 y 3",color:"var(--u-neo)",titulo:"Urbanización, escalas y etapas",
+  pregunta:"¿Cómo se volvió urbano el mundo y en qué lugar del sistema urbano se inscribe el AMM?",
+  desc:"De la definición de lo urbano a la transición mundial, las etapas históricas y el sistema de ciudades.",
+  nodos:[
+   {id:"a",unit:"cap",concepto:"La definición de lo urbano",autor:"Capel (1975)",amm:"¿Desde qué umbral el AMM es 'urbano'? Criterios demográficos y funcionales",x:185,y:130},
+   {id:"b",unit:"neo",concepto:"Transición urbana mundial",autor:"ONU (2014) · Nedelec (2018)",amm:"Más de la mitad de la población es urbana; Argentina supera el 90%",x:520,y:115},
+   {id:"c",unit:"x",concepto:"Etapas del desarrollo urbano",autor:"Estebanez (1988)",amm:"Ciudad preindustrial, industrial y moderna en clave mendocina",x:835,y:175},
+   {id:"d",unit:"com",concepto:"Metrópolis y ciudades globales",autor:"Hall (2004)",amm:"El Gran Mendoza como metrópolis intermedia, no global",x:300,y:420},
+   {id:"e",unit:"der",concepto:"Sistema urbano: centralidad y jerarquías",autor:"Ferrer Regales (1992) · PET Argentina Urbana (2011)",amm:"El AMM en la red urbana nacional; corredor de la RN7",x:720,y:430}]},
+
+ estructura:{badge:"2",unit:"Unidad 2",color:"var(--u-com)",titulo:"Producción y estructura interna",
+  pregunta:"¿Cómo se organiza por dentro el AMM y qué modelos permiten leer su estructura?",
+  desc:"Del sitio y la morfología a los modelos clásicos y al modelo de ciudad latinoamericana.",
+  nodos:[
+   {id:"a",unit:"cap",concepto:"Sitio y situación",autor:"Zárate (1992)",amm:"Oasis irrigado y piedemonte: el emplazamiento del Gran Mendoza",x:185,y:135},
+   {id:"b",unit:"neo",concepto:"Morfología y plano urbano",autor:"Zárate (1992) · Capel (2002)",amm:"Trama en damero y baja altura tras el terremoto de 1861",x:520,y:118},
+   {id:"c",unit:"x",concepto:"Modelos urbanos y Escuela de Chicago",autor:"Buzai (2003) · Zárate (1991)",amm:"Anillos, sectores y núcleos múltiples como claves de lectura",x:835,y:175},
+   {id:"d",unit:"der",concepto:"Modelo de ciudad latinoamericana",autor:"Borsdorf (2003) · Bähr y Borsdorf (2005)",amm:"Estructura sectorial con barrios cerrados y fragmentación",x:730,y:430},
+   {id:"e",unit:"com",concepto:"Estructura interna y mosaico urbano",autor:"Zárate (1991)",amm:"Diferenciación socioespacial del AMM",x:290,y:425}]},
+
+ critico:{badge:"3",unit:"Unidad 4",color:"var(--u-der)",titulo:"Dinámicas urbanas: el eje crítico",
+  pregunta:"¿Por qué el modelo de ciudad neoliberal produce y profundiza la desigualdad territorial en el AMM?",
+  desc:"De la lógica del capital al reclamo por el derecho a la ciudad. Incluye una articulación de referencia (lámina 18).",
+  nodos:[
+   {id:"a",unit:"cap",concepto:"Urbanización capitalista",autor:"Beltrão Sposito (2000)",amm:"El suelo urbano como mercancía: expansión sobre el piedemonte y renta",x:175,y:135},
+   {id:"b",unit:"neo",concepto:"Urbanismo neoliberal y empresarialismo urbano",autor:"Brenner, Theodore y Peck (2009) · Harvey (2007)",amm:"Gestión empresarial del territorio: barrios privados en Luján y Maipú",x:510,y:120},
+   {id:"c",unit:"com",concepto:"Ciudad com-fusa",autor:"Abramo (2012)",amm:"Compacta y difusa a la vez: vacancia habitacional y dispersión (Censo 2022)",x:830,y:215},
+   {id:"d",unit:"x",concepto:"Fragmentación espacial",autor:"Svampa (2002) · Roitman (2008)",amm:"Urbanizaciones cerradas y segregación 'hacia arriba'",x:185,y:420},
+   {id:"e",unit:"der",concepto:"Derecho a la ciudad",autor:"Lefebvre (1969) · Harvey (2008)",amm:"El ordenamiento territorial (Ley 8.051) y el PPOT (Ley 8.999) como disputa",x:545,y:435}],
+  ref:{titulo:"Articulación de la lámina 18 (cátedra)",links:[
+   {f:"a",t:"b",verbo:"toma forma política a través del",tipo:"prog"},
+   {f:"b",t:"c",verbo:"produce una morfología de",tipo:"prog"},
+   {f:"c",t:"e",verbo:"es resistido por el reclamo del",tipo:"prog"}]}},
+
+ actores:{badge:"4",unit:"Unidad 4",color:"var(--u-cap)",titulo:"Actores y derecho a la ciudad",
+  pregunta:"¿Quién produce el espacio urbano del AMM y quién ejerce el derecho a la ciudad?",
+  desc:"Agentes, productores del espacio, grandes proyectos y la transformación de la gestión urbana.",
+  nodos:[
+   {id:"a",unit:"neo",concepto:"Agentes urbanos y reglas del juego",autor:"Capel (2013)",amm:"El mercado inmobiliario del AMM y sus agentes",x:200,y:130},
+   {id:"b",unit:"cap",concepto:"¿Quién produce el espacio urbano?",autor:"Lobato Correa (1991)",amm:"Estado, promotores, propietarios y grupos sociales excluidos",x:545,y:118},
+   {id:"c",unit:"com",concepto:"Grandes proyectos y renovación urbana",autor:"Cuenya (2011) · Alessandri Carlos (2004)",amm:"Nuevas centralidades y valorización del suelo en el AMM",x:830,y:260},
+   {id:"d",unit:"x",concepto:"De la gestión al empresarialismo urbano",autor:"Harvey (2007)",amm:"El Estado provincial como gestor y promotor del territorio",x:560,y:430},
+   {id:"e",unit:"der",concepto:"Derecho a la ciudad",autor:"Lefebvre (1969) · Harvey (2008)",amm:"El PPOT (Ley 8.999) y la Ley 8.051 como terreno de disputa",x:210,y:425}]}
+};
+
+const TIPO_COLOR={prog:"#f0b429",trans:"#e36fae",retro:"#3fd0d4"};
+const TIPO_NAME={prog:"Progresión",trans:"Transversal",retro:"Retroalimentación"};
+let cur=null, S=null, scale=1, drag=null, selOrigin=null, editing=null, showRef=false;
+
+function esc(s){return (s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function go(scr){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));document.getElementById('s-'+scr).classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});if(scr==='gallery')renderGallery();if(scr==='intro')prog('');}
+function prog(t){document.getElementById('progress').innerHTML=t;}
+
+function renderGallery(){const g=document.getElementById('gallery');g.innerHTML='';
+  Object.entries(MAPS).forEach(([k,m])=>{g.insertAdjacentHTML('beforeend',`<div class="gcard" onclick="openMap('${k}')">
+    <div class="badge" style="background:${m.color}">${m.badge}</div>
+    <div class="num">MAPA ${m.badge}</div><div class="unit">${m.unit.toUpperCase()}</div>
+    <h3>${m.titulo}</h3><div class="q">${m.pregunta}</div><div class="meta">${m.desc}</div>
+    <div class="go">${m.nodos.length} nodos · vos proponés los vínculos →</div></div>`);});}
+
+function openMap(key){cur=key;const m=MAPS[key];
+  S={nodes:m.nodos.map(n=>({...n,h:104})),links:[]};
+  selOrigin=null;editing=null;showRef=false;
+  document.getElementById('m-pregunta').textContent=m.pregunta;
+  document.getElementById('m-ref').style.display=m.ref?'inline-flex':'none';
+  if(m.ref)document.getElementById('m-ref').textContent='Ver articulación de la cátedra';
+  go('map');fit();render();panelIdle();updateStat();}
+
+function updateStat(){document.getElementById('m-stat').innerHTML=`vínculos propuestos: <b>${S.links.length}</b>`;
+  prog(`<b>${MAPS[cur].titulo}</b><br>${S.links.length} vínculo${S.links.length===1?'':'s'}`);}
+
+function fit(){const f=document.querySelector('.canvas-fit');const c=document.getElementById('canvas');
+  scale=Math.min(1,f.clientWidth/980);c.style.transform=`scale(${scale})`;f.style.height=(560*scale)+'px';}
+window.addEventListener('resize',()=>{if(!document.getElementById('s-map').classList.contains('hidden')){fit();drawLinks();}});
+
+function nodeById(id){return S.nodes.find(n=>n.id===id);}
+
+/* ---- render nodes, then measure, then draw links ---- */
+function render(){const c=document.getElementById('canvas');
+  let html='<svg id="svglayer" viewBox="0 0 980 560"></svg>';
+  S.nodes.forEach(n=>{html+=`<div class="gnode ${n.unit} ${selOrigin===n.id?'origin':''}" id="gn-${n.id}" style="left:${n.x}px;top:${n.y}px"><div class="ped"></div><div class="concept">${n.concepto}</div><div class="autor">${n.autor}</div><div class="amm"><b>caso amm</b>${n.amm}</div></div>`;});
+  c.innerHTML=html;
+  // measure
+  S.nodes.forEach(n=>{const el=document.getElementById('gn-'+n.id);n.h=el.offsetHeight;attachNode(el,n.id);});
+  drawLinks();
+}
+
+function border(cx,cy,hw,hh,tx,ty){let dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const t=1/Math.max(Math.abs(dx)/hw,Math.abs(dy)/hh);return[cx+dx*t,cy+dy*t];}
+
+function geom(fromId,toId,offset){const a=nodeById(fromId),b=nodeById(toId);
+  const hwa=85,hha=a.h/2,hwb=85,hhb=b.h/2;
+  const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let dx=b.x-a.x,dy=b.y-a.y;const len=Math.hypot(dx,dy)||1;
+  // pair-consistent perpendicular (order nodes by id so opposite links separate)
+  let ax=a.x,ay=a.y,bx=b.x,by=b.y;if(fromId>toId){[ax,bx]=[bx,ax];[ay,by]=[by,ay];}
+  let pdx=bx-ax,pdy=by-ay;const plen=Math.hypot(pdx,pdy)||1;const px=-pdy/plen,py=pdx/plen;
+  const cpx=mx+px*offset,cpy=my+py*offset;
+  const[sx,sy]=border(a.x,a.y,hwa,hha,cpx,cpy);let[ex,ey]=border(b.x,b.y,hwb,hhb,cpx,cpy);
+  let vx=ex-cpx,vy=ey-cpy;const vl=Math.hypot(vx,vy)||1;ex+=vx/vl*7;ey+=vy/vl*7;
+  const lx=.25*sx+.5*cpx+.25*ex,ly=.25*sy+.5*cpy+.25*ey;
+  return{sx,sy,cpx,cpy,ex,ey,lx,ly,path:`M${sx},${sy} Q${cpx},${cpy} ${ex},${ey}`};}
+
+function pairKey(a,b){return [a,b].sort().join('|');}
+
+function drawLinks(){const svg=document.getElementById('svglayer');
+  let defs=`<defs>
+   <marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="${TIPO_COLOR.prog}"/></marker>
+   <marker id="am" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="${TIPO_COLOR.trans}"/></marker>
+   <marker id="ac" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="${TIPO_COLOR.retro}"/></marker>
+   <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#cdb682"/></marker></defs>`;
+  let body='';
+  // reference links (dashed) if toggled
+  if(showRef&&MAPS[cur].ref){MAPS[cur].ref.links.forEach((l,i)=>{const g=geom(l.f,l.t,-120-i*4);
+    body+=`<path d="${g.path}" fill="none" stroke="#cdb682" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ar)" opacity=".8"></path>`;
+    const w=Math.max(34,l.verbo.length*5.6);
+    body+=`<rect x="${g.lx-w/2}" y="${g.ly-9}" width="${w}" height="18" rx="4" fill="#0e1c2e" stroke="#cdb682" stroke-width="1" opacity=".95"></rect><text class="elabel" x="${g.lx}" y="${g.ly+1}" fill="#cdb682">${esc(l.verbo)}</text>`;});}
+  // user links, offset within shared pair
+  const groups={};S.links.forEach(l=>{const k=pairKey(l.f,l.t);(groups[k]=groups[k]||[]).push(l);});
+  const mk={prog:'ag',trans:'am',retro:'ac'};
+  S.links.forEach(l=>{const grp=groups[pairKey(l.f,l.t)];const idx=grp.indexOf(l);const n=grp.length;
+    const offset=(idx-(n-1)/2)*48;const g=geom(l.f,l.t,offset);const col=TIPO_COLOR[l.tipo];
+    const w=Math.max(34,(l.verbo||'').length*5.8);
+    body+=`<path class="ehit" d="${g.path}" data-id="${l.id}"></path>`;
+    body+=`<path class="epath" d="${g.path}" fill="none" stroke="${col}" stroke-width="3" marker-end="url(#${mk[l.tipo]})" data-id="${l.id}"></path>`;
+    if(l.verbo){body+=`<rect x="${g.lx-w/2}" y="${g.ly-9}" width="${w}" height="18" rx="4" fill="#0e1c2e" stroke="${col}" stroke-width="1" opacity=".97" data-id="${l.id}" style="cursor:pointer;pointer-events:auto"></rect><text class="elabel" x="${g.lx}" y="${g.ly+1}" fill="${col}" data-id="${l.id}" style="cursor:pointer;pointer-events:auto">${esc(l.verbo)}</text>`;}
+  });
+  svg.innerHTML=defs+body;
+  svg.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();editLink(el.getAttribute('data-id'));}));
+}
+
+/* ---- node interaction: drag + click-to-link ---- */
+function attachNode(el,id){
+  el.addEventListener('pointerdown',e=>{e.preventDefault();const n=nodeById(id);
+    drag={id,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',e=>{if(!drag||drag.id!==id)return;
+    const ddx=(e.clientX-drag.sx)/scale,ddy=(e.clientY-drag.sy)/scale;
+    if(Math.abs(ddx)>4||Math.abs(ddy)>4)drag.moved=true;
+    if(drag.moved){const n=nodeById(id);n.x=Math.max(95,Math.min(885,drag.ox+ddx));n.y=Math.max(60,Math.min(500,drag.oy+ddy));
+      el.style.left=n.x+'px';el.style.top=n.y+'px';drawLinks();}});
+  el.addEventListener('pointerup',e=>{if(!drag||drag.id!==id)return;const moved=drag.moved;drag=null;if(!moved)nodeClick(id);});
+}
+
+document.getElementById('canvas').addEventListener('click',e=>{if(e.target.id==='canvas'||e.target.id==='svglayer'){clearSel();panelIdle();}});
+
+function nodeClick(id){if(editing){editing=null;}
+  if(!selOrigin){selOrigin=id;markOrigin();panelPickDest();return;}
+  if(id===selOrigin){clearSel();panelIdle();return;}
+  openEditor({f:selOrigin,t:id,verbo:'',tipo:'prog',id:null});}
+
+function markOrigin(){S.nodes.forEach(n=>document.getElementById('gn-'+n.id).classList.toggle('origin',n.id===selOrigin));}
+function clearSel(){selOrigin=null;S.nodes.forEach(n=>{const el=document.getElementById('gn-'+n.id);if(el)el.classList.remove('origin');});}
+
+/* ---- panels ---- */
+function panelIdle(){const p=document.getElementById('bpanel');
+  p.innerHTML=`<div class="hint">▸ Hacé clic en un <b>nodo de origen</b> y luego en el <b>destino</b> para proponer un vínculo.<br>▸ <b>Arrastrá</b> los nodos para acomodar tu mapa.<br>▸ Tocá una <b>flecha</b> (o su verbo) para editarla o borrarla.${MAPS[cur].ref?'<br>▸ Activá <b>«Ver articulación de la cátedra»</b> para comparar tu mapa con una versión de referencia.':''}</div>`;}
+function panelPickDest(){const p=document.getElementById('bpanel');const a=nodeById(selOrigin);
+  p.innerHTML=`<div class="hint">Origen: <b style="color:var(--gold)">${esc(a.concepto)}</b>. Ahora hacé clic en el <b style="color:var(--cyan)">nodo de destino</b>.<br><span class="tip">¿Te equivocaste? Volvé a hacer clic en el mismo nodo para cancelar.</span></div>`;}
+
+function openEditor(link){editing=link;clearSel();const a=nodeById(link.f),b=nodeById(link.t);const p=document.getElementById('bpanel');
+  p.innerHTML=`<div class="editor">
+    <div class="etitle"><span class="nA">${esc(a.concepto)}</span> &nbsp;→&nbsp; <span class="nB">${esc(b.concepto)}</span></div>
+    <label>Verbo de la relación — ¿qué le hace el primero al segundo?</label>
+    <input class="vinput" id="verbinput" placeholder="produce / regula / resiste / habilita / tensiona…" value="${esc(link.verbo)}">
+    <label style="margin-top:14px">Tipo de vínculo</label>
+    <div class="tipos">
+      <div class="tchip prog ${link.tipo==='prog'?'on':''}" onclick="setTipo('prog')"><span class="d"></span><span class="tt">Progresión<small>el hilo principal</small></span></div>
+      <div class="tchip trans ${link.tipo==='trans'?'on':''}" onclick="setTipo('trans')"><span class="d"></span><span class="tt">Transversal<small>cruce entre lejanos</small></span></div>
+      <div class="tchip retro ${link.tipo==='retro'?'on':''}" onclick="setTipo('retro')"><span class="d"></span><span class="tt">Retroalimentación<small>bucle de retorno</small></span></div>
+    </div>
+    <div class="erow">
+      <button class="btn primary sm" onclick="saveLink()">${link.id?'Guardar cambios':'Trazar vínculo'}</button>
+      <button class="btn ghost sm" onclick="invertLink()">⇄ Invertir dirección</button>
+      ${link.id?'<button class="btn danger sm" onclick="deleteLink()">Eliminar</button>':''}
+      <button class="btn ghost sm" onclick="cancelEdit()">Cancelar</button>
+    </div>
+    <div class="tip warn" id="verbtip"></div>
+  </div>`;
+  setTimeout(()=>{const i=document.getElementById('verbinput');if(i)i.focus();},30);}
+
+function setTipo(t){editing.tipo=t;document.querySelectorAll('.tchip').forEach(c=>c.classList.remove('on'));document.querySelector('.tchip.'+t).classList.add('on');}
+function invertLink(){[editing.f,editing.t]=[editing.t,editing.f];openEditor(editing);}
+function cancelEdit(){editing=null;panelIdle();}
+function editLink(id){const l=S.links.find(x=>x.id===id);if(l)openEditor({...l});}
+
+function saveLink(){const v=document.getElementById('verbinput').value.trim();const tip=document.getElementById('verbtip');
+  const vague=['se relaciona con','tiene que ver con','está cerca de','va con','es parecido a'];
+  if(!v){tip.textContent='⚠ Una flecha sin verbo es una línea muerta: no dice qué relación hay. Escribí una acción.';return;}
+  if(vague.includes(v.toLowerCase())){tip.textContent='⚠ Ese conector es vago. Probá un verbo que exprese causa o disputa: produce, regula, resiste, habilita…';return;}
+  if(editing.id){const l=S.links.find(x=>x.id===editing.id);l.f=editing.f;l.t=editing.t;l.verbo=v;l.tipo=editing.tipo;}
+  else{S.links.push({id:'L'+Date.now()+Math.floor(Math.random()*999),f:editing.f,t:editing.t,verbo:v,tipo:editing.tipo});}
+  editing=null;drawLinks();updateStat();panelSaved(v);}
+function panelSaved(v){const p=document.getElementById('bpanel');
+  p.innerHTML=`<div class="exnote"><div class="et">Vínculo trazado</div>Sumaste <span style="font-style:italic;font-family:var(--serif)">«${esc(v)}»</span> a tu mapa. En el oral vas a tener que justificarlo. Seguí conectando, o tocá una flecha para editarla.</div><div class="btn-row"><button class="btn ghost sm" onclick="panelIdle()">Seguir tejiendo →</button></div>`;}
+function deleteLink(){S.links=S.links.filter(x=>x.id!==editing.id);editing=null;drawLinks();updateStat();panelIdle();}
+
+function clearLinks(){if(!S.links.length){return;}S.links=[];drawLinks();updateStat();panelIdle();}
+function toggleRef(){showRef=!showRef;const b=document.getElementById('m-ref');
+  b.textContent=showRef?'Ocultar articulación':'Ver articulación de la cátedra';b.classList.toggle('primary',showRef);
+  let lg=document.getElementById('reflegend');
+  if(showRef&&!lg){document.getElementById('legend').insertAdjacentHTML('beforeend',`<div class="li" id="reflegend"><span class="sw ref"></span>Cátedra (lámina 18)</div>`);}
+  else if(!showRef&&lg){lg.remove();}
+  drawLinks();}
+</script>
+</body>
+</html>
